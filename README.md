@@ -1,101 +1,69 @@
-# ShopPulse on Azure — study deployment notes
+# ShopPulse on Azure
 
-This folder contains Terraform infrastructure and Kubernetes manifests used to deploy the [ShopPulse](../repo/shoppulse) application to **Azure Kubernetes Service (AKS)**.
+Terraform + Kubernetes manifests to run [ShopPulse](repo/shoppulse) on **AKS**.
 
-This was a **time-boxed study exercise**, not a production deployment. AKS and a working demo app were achieved, but several parts of the target architecture were simplified or skipped. I plan to rework this properly when there is more time.
+This is a study / pet-project deployment on **Azure for Students**, not production. The app and the data plane are wired to Azure PaaS. The resource group is **not kept running** between sessions (cost).
+
+Local `docker compose` in `repo/shoppulse` is only for laptop development. It is not used by Terraform or AKS.
 
 ---
 
-## What was deployed
+## Architecture (what we actually deploy)
 
-### Terraform (Azure)
+Ingress is **Azure Application Gateway + AGIC**, not NGINX Ingress. `frontend/nginx.conf` only serves the static UI inside the front-end container.
 
-| Stack | Path | Status |
-|-------|------|--------|
-| Resource group | `terraform/infra/base` | Applied |
-| VNet, subnets, NSGs | `terraform/infra/network` | Applied |
-| User-assigned managed identity | `terraform/infra/security/identity` | Applied |
-| Azure Container Registry | `terraform/infra/security/acr` | Applied (`shoppulseskacr01`) |
-| Key Vault | `terraform/infra/security/keyvault` | Applied (`shoppulseskkv01`) |
-| PostgreSQL Flexible Server | `terraform/infra/dbs/postgresql` | Applied (`shoppulse-pgsql`) |
-| Service Bus Premium | `terraform/infra/dbs/servicebus` | Applied (`shoppulse-messaging`) |
-| Managed Redis | `terraform/infra/dbs/redis` | Applied (`shoppulse-redis`, norwayeast) |
-| AKS + Application Gateway Ingress Controller (AGIC) | `terraform/infra/aks` | Applied |
+```mermaid
+flowchart LR
+  User -->|HTTP :80| AppGW[Application Gateway]
+  AppGW -->|/api| API[api]
+  AppGW -->|"/"| FE[front-end]
+  API --> PG[(PostgreSQL Flex)]
+  API -->|AMQP| SB[Service Bus]
+  Worker -->|AMQP| SB
+  Worker --> PG
+  Worker --> Redis[(Managed Redis)]
+  API --> Redis
+  KEDA[KEDA] -->|queue depth| Worker
+```
 
-Data-layer details, caveats (Redis SKU/region), CLI verification logs, and a full raise guide: see **[README-data.md](README-data.md)**.
+| On the original drawing | What this repo does |
+|---|---|
+| NGINX AKS ingress | Application Gateway (`ingressClassName: azure-application-gateway`) |
+| Postgres Private Endpoint | Flexible Server **VNet injection** (`postgres-subnet`) |
+| Redis Cache Premium | **Azure Managed Redis** in `norwayeast` (Students + capacity) |
+| Azure DNS + HTTPS | Not deployed — demo via App Gateway public IP, HTTP |
+| Key Vault + Workload Identity | Identity + FIC are in Terraform; pods still read a Kubernetes Secret |
+| Monitor / Log Analytics | Not deployed |
 
-### Kubernetes
+---
 
-| Workload | Notes |
-|----------|--------|
-| `api`, `front-end` | Running; images from ACR |
-| `postgres`, `redis` | In-cluster (same idea as local `docker-compose`), not Azure PaaS |
-| `worker` | **Not deployed** — single B2s node ran out of CPU |
-| Ingress | `azure-application-gateway` → public App Gateway IP |
+## Current status
 
-**Live demo URL (at time of deployment):** `http://4.225.28.41/`  
-(App Gateway public IP — may change if the cluster is recreated.)
+| Piece | Status |
+|---|---|
+| Terraform stacks (RG, VNet, ACR, KV, PG, SB, Redis, AKS+AGIC+KEDA addon) | Code ready |
+| k8s: api, front-end, worker → Azure PG / Redis / SB | Manifests ready; fill `k8s/secret.yaml` after apply |
+| KEDA ScaledObject on `sales-events` | Manifest ready (`k8s/keda-worker.yaml`) |
+| Azure resource group | **Not running** (deleted to save Students credit) |
+| Live demo URL | None until the next apply |
 
-### Demo screenshots
+Target demo path after raise: Submit Event → api → Postgres + Service Bus → worker → Redis → Dashboard **LIVE (cache)**.
 
-Submit Event form — app reachable via App Gateway public IP:
+### Earlier iteration (Aug 2026)
+
+AKS was up; the site opened via App Gateway. Worker did not schedule on `B2s_v2`, and pods still used in-cluster Postgres/Redis. Screenshots below are from that run (**FALLBACK (db)**). Node size is now `Standard_B4s_v2`; in-cluster deps are no longer in kustomize.
 
 ![Submit Event form](docs/screenshots/submit-event.png)
-
-Dashboard with test data (FALLBACK db mode — worker not deployed):
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ---
 
-## What works vs what does not
+## Raise (next session)
 
-| Feature | Status |
-|---------|--------|
-| AKS cluster | Yes |
-| Site in browser via App Gateway | Yes |
-| Submit sales events → stored in Postgres | Yes |
-| Dashboard | Yes, **FALLBACK (db)** mode only |
-| **LIVE (cache)** dashboard | No — requires `worker` + warm Redis cache |
-| Azure Service Bus pipeline | No — worker and emulator not deployed |
-| Workload Identity to Azure PaaS | Prepared in Terraform, not used by app secrets yet |
+Assumes WSL, `az` logged in, Docker, `kubectl` (`az aks install-cli`).
 
-The yellow **FALLBACK (db)** badge is expected: the API reads Postgres directly when Redis has no cached summary (see ShopPulse repo README).
-
----
-
-## Workarounds and issues encountered
-
-These are honest notes for reviewers — not hidden failures.
-
-1. **VM size** — `Standard_B2s` is not available in `swedencentral` on this subscription; used `Standard_B2s_v2`.
-
-2. **AKS service CIDR** — default `10.0.0.0/16` overlapped the VNet; set `service_cidr = 10.1.0.0/16` in the AKS stack.
-
-3. **ACR private registry** — `docker push` from WSL failed until public network access was enabled on ACR. `az acr build` is blocked on **Azure for Students** (`TasksOperationsNotAllowed`).
-
-4. **Single-node CPU** — `worker`, Service Bus emulator, and SQL Edge could not schedule (`Insufficient cpu`). Removed from the active manifest set; only core app + in-cluster DB/cache run.
-
-5. **Application Gateway / AGIC**
-   - AGIC identity needed **Network Contributor** on the VNet to join `appgw-subnet`.
-   - App Gateway creation takes **10–20 minutes** on first run.
-   - NSG on `appgw-subnet` needed an inbound rule for **HTTP (80)**, not only HTTPS.
-   - After App Gateway became ready, Ingress `ADDRESS` stayed empty until:
-     ```bash
-     kubectl annotate ingress shoppulse -n shoppulse appgw.ingress.azure.io/force-sync=true --overwrite
-     ```
-
-6. **Terraform role assignment** — if `agic_vnet_contributor` fails with `RoleAssignmentExists`, import the existing assignment or create it once manually with `az role assignment create`.
-
----
-
-## Manual deployment steps
-
-Assumes WSL, `az` CLI logged in, Docker, and `kubectl` installed (`az aks install-cli`).
-
-**Full raise guide (all stacks, Redis caveats, CLI checks):** [README-data.md](README-data.md) — section *How to raise*.
-
-Short path:
+Full data-layer notes, Redis caveats, CLI checks: **[README-data.md](README-data.md)**.
 
 ```bash
 cd ~/STUDY/terraform/env
@@ -116,6 +84,14 @@ bash scripts/link-env.sh
 bash scripts/tf.sh base init && bash scripts/tf.sh base apply
 # …repeat for each stack (see README-data.md)
 ```
+
+If AKS apply fails on SKU `Standard_B4s_v2`, set `node_vm_size = "Standard_B2s_v2"` and `node_count = 2` in `terraform/infra/aks/variables.tf`.
+
+Then fill `k8s/secret.yaml` (still gitignored):
+
+- `DATABASE_URL` — Flex Server FQDN + Key Vault `postgres-password`, keep `?ssl=require`
+- `REDIS_URL` — `rediss://:<key>@<hostname>:<port>/0` (Managed Redis, not `redis://…:6379`)
+- `SERVICE_BUS_CONNECTION_STRING` — Key Vault `servicebus-connection-string`
 
 ### Images → ACR
 
@@ -151,40 +127,43 @@ kubectl get ingress shoppulse -n shoppulse
 ```bash
 kubectl get nodes
 kubectl get pods -n shoppulse
+kubectl get scaledobject -n shoppulse
 curl -s http://<APPGW_IP>/api/events
 ```
 
-Open `http://<APPGW_IP>/` and submit a test event on **Submit Event**; refresh **Dashboard**.
+Open `http://<APPGW_IP>/`, submit an event, refresh **Dashboard** — badge should become **LIVE (cache)** after the worker runs.
+
+When finished: `az group delete -n ShopPulse-ResGroup --yes`
 
 ---
 
-## Repository layout
+## Workarounds (honest)
+
+1. **`Standard_B2s` missing** in `swedencentral` — used `B2s_v2`; demo node is now **`B4s_v2`** so worker + KEDA fit.
+2. **AKS service CIDR** — default `10.0.0.0/16` overlapped the VNet; set `service_cidr = 10.1.0.0/16`.
+3. **ACR** — `docker push` from WSL needs temporary public access. `az acr build` is blocked on Students (`TasksOperationsNotAllowed`).
+4. **Application Gateway / AGIC** — Network Contributor on the VNet; first create takes 10–20 minutes; NSG must allow HTTP 80; Ingress ADDRESS may need `appgw.ingress.azure.io/force-sync=true`.
+5. **Redis** — classic Premium P1 blocked; Sweden Central had no Managed Redis capacity → **Managed Redis in norwayeast**.
+6. **Postgres** — Flexible Server uses a delegated subnet, not a private endpoint (correct for this SKU; the original drawing showed PE).
+7. **Secrets** — still a Kubernetes Secret, not Key Vault CSI. Workload Identity is federated and has Secrets User, but the app does not read KV yet.
+8. **No TLS / Azure DNS / Container Insights** in this iteration.
+
+If `agic_vnet_contributor` fails with `RoleAssignmentExists`, import the assignment or create it once with `az role assignment create`.
+
+---
+
+## Layout
 
 ```
 STUDY/
-├── README.md           ← this file (overview + short deploy)
-├── README-data.md      ← data-layer notes + full raise guide
-├── docs/screenshots/   ← demo images referenced in README
+├── README.md           ← this file
+├── README-data.md      ← data-layer notes + raise order
+├── docs/screenshots/   ← previous demo images
 ├── terraform/          ← Azure infra (split stacks + remote state)
-├── k8s/                ← Kustomize manifests for ShopPulse on AKS
-└── repo/shoppulse/     ← application source (clone)
+├── k8s/                ← Kustomize (AKS). deps/ is local-only, not applied
+└── repo/shoppulse/     ← application (separate clone; docker compose for laptop)
 ```
 
----
+## Subscription
 
-## Planned improvements (next iteration)
-
-- Wire app fully to Azure Postgres / Managed Redis / Service Bus (drop in-cluster deps + emulator).
-- Deploy `worker`; prove SB E2E; target **LIVE (cache)** dashboard.
-- Scale node pool or use a larger VM SKU (e.g. `Standard_B4s_v2`).
-- Keep ACR private; push via CI or self-hosted runner inside the VNet.
-- Add App Gateway WAF policy and HTTPS listener.
-
----
-
-## Subscription context
-
-- Subscription: Azure for Students  
-- Region: `swedencentral`  
-- Resource group: `ShopPulse-ResGroup`  
-- AKS cluster: `shoppulse-aks`
+- Azure for Students · `swedencentral` · RG `ShopPulse-ResGroup` · AKS `shoppulse-aks`

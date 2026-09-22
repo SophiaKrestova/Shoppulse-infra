@@ -333,12 +333,13 @@ v2      Norway East  shoppulse-redis  ShopPulse-ResGroup
 
 ---
 
-## Tomorrow / leftover for full app readiness
+## Leftover vs current k8s wiring (updated 2026-09-22)
 
-1. Put Azure Service Bus connection string into `k8s/secret.yaml`
-2. Remove Service Bus emulator from k8s deps
-3. Build/push images to `shoppulseskacr01` (ACR is private — may need temporary public access or in-VNet build)
-4. `kubectl apply -k k8s/` and test POST event → queue → worker
+Code now targets Azure PaaS (in-cluster postgres/redis/emulator are not in kustomize; KEDA ScaledObject added). Still required at raise time:
+
+1. Fill `k8s/secret.yaml` from Key Vault + Redis outputs (not the emulator strings)
+2. Build/push images to `shoppulseskacr01` (ACR is private — temporary public access or in-VNet build)
+3. `kubectl apply -k k8s/` and test POST event → queue → worker → **LIVE (cache)**
 
 ---
 

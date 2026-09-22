@@ -27,6 +27,10 @@ resource "azurerm_kubernetes_cluster" "this" {
   oidc_issuer_enabled       = true
   azure_policy_enabled      = true
 
+  workload_autoscaler_profile {
+    keda_enabled = true
+  }
+
   network_profile {
     network_plugin = "azure"
     network_policy = "azure"

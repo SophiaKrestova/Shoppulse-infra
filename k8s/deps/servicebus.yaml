@@ -1,4 +1,5 @@
-# Same stack as docker-compose: SQL Edge + Azure Service Bus emulator
+# Not applied on AKS. Local docker-compose stack: SQL Edge + Service Bus emulator.
+# Production path is Azure Service Bus Premium (terraform/infra/dbs/servicebus).
 apiVersion: v1
 kind: ConfigMap
 metadata:
