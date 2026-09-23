@@ -123,8 +123,9 @@ logs/
 
 
 
-# App source clone (separate repo — clone locally)
-repo/
+# App build artifacts (source is in repo/shoppulse)
+node_modules/
+dist/
 
 __pycache__/
 

@@ -83,6 +83,9 @@ done
 link "${ROOT}/infra/security/keyvault/_remote.identity.tf" "../../../shared/remote_state/identity.sibling.tf"
 echo "linked security/keyvault: identity"
 
+link "${ROOT}/infra/security/acr/_remote.identity.tf" "../../../shared/remote_state/identity.sibling.tf"
+echo "linked security/acr: identity"
+
 link "${ROOT}/infra/dbs/servicebus/_remote.keyvault.tf" "../../../shared/remote_state/keyvault.dbs.tf"
 echo "linked dbs/servicebus: keyvault"
 

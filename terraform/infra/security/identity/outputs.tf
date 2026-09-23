@@ -16,3 +16,13 @@ output "principal_id" {
 output "name" {
   value = module.workload_identity.resource_name
 }
+
+output "gha_client_id" {
+  description = "GitHub Actions variable AZURE_CLIENT_ID"
+  value       = module.gha_identity.client_id
+}
+
+output "gha_principal_id" {
+  description = "Principal for AcrPush on the ACR stack"
+  value       = module.gha_identity.principal_id
+}

@@ -1,0 +1,55 @@
+name: Build and push to ACR
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "repo/shoppulse/**"
+      - ".github/workflows/build-push.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR: shoppulseskacr01
+  IMAGE_PREFIX: shoppulseskacr01.azurecr.io
+  APP: repo/shoppulse
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Allow public push to ACR
+        run: az acr update -n ${{ env.ACR }} --public-network-enabled true
+
+      - name: Login to ACR
+        run: az acr login -n ${{ env.ACR }}
+
+      - name: Build and push
+        run: |
+          SHA="${GITHUB_SHA::12}"
+          docker build -t "$IMAGE_PREFIX/api:$SHA" -t "$IMAGE_PREFIX/api:latest" "$APP/api"
+          docker build -t "$IMAGE_PREFIX/worker:$SHA" -t "$IMAGE_PREFIX/worker:latest" "$APP/worker"
+          docker build --build-arg VITE_API_BASE_URL= \
+            -t "$IMAGE_PREFIX/front-end:$SHA" -t "$IMAGE_PREFIX/front-end:latest" "$APP/frontend"
+          docker push "$IMAGE_PREFIX/api:$SHA"
+          docker push "$IMAGE_PREFIX/api:latest"
+          docker push "$IMAGE_PREFIX/worker:$SHA"
+          docker push "$IMAGE_PREFIX/worker:latest"
+          docker push "$IMAGE_PREFIX/front-end:$SHA"
+          docker push "$IMAGE_PREFIX/front-end:latest"
+
+      - name: Lock ACR public access
+        if: always()
+        run: az acr update -n ${{ env.ACR }} --public-network-enabled false

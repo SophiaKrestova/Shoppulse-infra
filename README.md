@@ -4,7 +4,7 @@ Terraform + Kubernetes manifests to run [ShopPulse](repo/shoppulse) on **AKS**.
 
 This is a study / pet-project deployment on **Azure for Students**, not production. The app and the data plane are wired to Azure PaaS. The resource group is **not kept running** between sessions (cost).
 
-Local `docker compose` in `repo/shoppulse` is only for laptop development. It is not used by Terraform or AKS.
+App source lives in this repo under `repo/shoppulse`. Local `docker compose` there is only for laptop development — Terraform and AKS do not use it. Push to `main` that touches `repo/shoppulse/**` builds images and pushes them to ACR (`.github/workflows/build-push.yml`).
 
 ---
 
@@ -108,6 +108,8 @@ docker push shoppulseskacr01.azurecr.io/worker:latest
 docker push shoppulseskacr01.azurecr.io/front-end:latest
 ```
 
+Push to `main` that changes `repo/shoppulse/**` does the same via `.github/workflows/build-push.yml`. After identity+ACR apply, set GitHub **Variables** (not secrets) on this repo: `AZURE_CLIENT_ID` (`terraform output gha_client_id` in the identity stack), `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`. Federated credential is bound to `SophiaKrestova/Shoppulse-infra` / `main` only.
+
 ### Kubernetes
 
 ```bash
@@ -159,9 +161,10 @@ STUDY/
 ├── README.md           ← this file
 ├── README-data.md      ← data-layer notes + raise order
 ├── docs/screenshots/   ← previous demo images
+├── .github/workflows/  ← build+push images to ACR on app changes
 ├── terraform/          ← Azure infra (split stacks + remote state)
 ├── k8s/                ← Kustomize (AKS). deps/ is local-only, not applied
-└── repo/shoppulse/     ← application (separate clone; docker compose for laptop)
+└── repo/shoppulse/     ← application (api, worker, frontend)
 ```
 
 ## Subscription

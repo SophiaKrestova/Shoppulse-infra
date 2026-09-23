@@ -42,3 +42,10 @@ module "acr" {
     environment = var.environment
   }
 }
+
+resource "azurerm_role_assignment" "gha_acr_push" {
+  scope                            = module.acr.resource_id
+  role_definition_name             = "AcrPush"
+  principal_id                     = data.terraform_remote_state.identity.outputs.gha_principal_id
+  skip_service_principal_aad_check = true
+}
