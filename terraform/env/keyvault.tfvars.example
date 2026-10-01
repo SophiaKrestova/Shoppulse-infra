@@ -2,5 +2,9 @@
 
 key_vault_name = ""
 
+# Leave empty so the vault stays private. Set your current /32 only for the apply
+# that writes secrets, then clear it and apply again.
+deployer_ip = ""
+
 # Secret values are generated in infra/security/keyvault/secrets.tf
 # (postgres-password, redis-password, servicebus-connection-string)

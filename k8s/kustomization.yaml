@@ -8,7 +8,7 @@ namespace: shoppulse
 resources:
   - namespace.yaml
   - serviceaccounts.yaml
-  - secret.yaml
+  - secret-provider.yaml
   - api-deployment.yaml
   - api-service.yaml
   - front-end-deployment.yaml

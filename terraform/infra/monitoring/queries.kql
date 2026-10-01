@@ -1,0 +1,10 @@
+// Container Insights. Rows appear after the AKS stack is applied with oms_agent.
+ContainerLogV2
+| where TimeGenerated > ago(1h)
+| summarize matches = count() by PodNamespace, ContainerName
+| order by matches desc
+
+KubeEvents
+| where TimeGenerated > ago(1h)
+| summarize matches = count() by Namespace, Reason
+| order by matches desc

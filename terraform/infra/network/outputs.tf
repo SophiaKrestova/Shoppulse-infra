@@ -21,5 +21,6 @@ output "nsg_ids" {
     appgw = module.nsg_appgw.resource_id
     aks   = module.nsg_aks.resource_id
     pe    = module.nsg_pe.resource_id
+    ops   = module.nsg_ops.resource_id
   }
 }

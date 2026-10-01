@@ -59,3 +59,29 @@ resource "azurerm_private_endpoint" "redis" {
     private_dns_zone_ids = [azurerm_private_dns_zone.redis.id]
   }
 }
+
+# Full URL for the app. The access key is the one Managed Redis generates, not the random KV password.
+resource "azurerm_key_vault_secret" "redis_url" {
+  name = "redis-url"
+  value = format(
+    "rediss://:%s@%s:%s/0",
+    urlencode(azurerm_managed_redis.this.default_database[0].primary_access_key),
+    azurerm_managed_redis.this.hostname,
+    azurerm_managed_redis.this.default_database[0].port,
+  )
+  key_vault_id = data.terraform_remote_state.keyvault.outputs.key_vault_id
+}
+
+resource "azurerm_role_assignment" "api_redis_url" {
+  scope                            = azurerm_key_vault_secret.redis_url.resource_versionless_id
+  role_definition_name             = "Key Vault Secrets User"
+  principal_id                     = data.terraform_remote_state.identity.outputs.api_principal_id
+  skip_service_principal_aad_check = true
+}
+
+resource "azurerm_role_assignment" "worker_redis_url" {
+  scope                            = azurerm_key_vault_secret.redis_url.resource_versionless_id
+  role_definition_name             = "Key Vault Secrets User"
+  principal_id                     = data.terraform_remote_state.identity.outputs.worker_principal_id
+  skip_service_principal_aad_check = true
+}

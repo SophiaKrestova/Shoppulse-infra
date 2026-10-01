@@ -59,6 +59,22 @@ link "${ROOT}/infra/aks/_remote.identity.tf" "../../shared/remote_state/identity
 link "${ROOT}/infra/aks/_remote.acr.tf" "../../shared/remote_state/acr.aks.tf"
 echo "linked aks: network + identity + acr"
 
+link "${ROOT}/infra/monitoring/common.auto.tfvars" "../../env/common.tfvars"
+link "${ROOT}/infra/monitoring/common.variables.tf" "../../env/common.variables.tf"
+link "${ROOT}/infra/monitoring/_remote.base.tf" "../../shared/remote_state/base.tf"
+echo "linked monitoring: env + remote state"
+
+link "${ROOT}/infra/test-vm/common.auto.tfvars" "../../env/common.tfvars"
+link "${ROOT}/infra/test-vm/common.variables.tf" "../../env/common.variables.tf"
+link "${ROOT}/infra/test-vm/_remote.base.tf" "../../shared/remote_state/base.tf"
+link "${ROOT}/infra/test-vm/_remote.network.tf" "../../shared/remote_state/network.shallow.tf"
+echo "linked test-vm: env + remote state"
+
+link "${ROOT}/infra/dns/common.auto.tfvars" "../../env/common.tfvars"
+link "${ROOT}/infra/dns/common.variables.tf" "../../env/common.variables.tf"
+link "${ROOT}/infra/dns/providers.tf" "../../env/providers.tf"
+echo "linked dns: env"
+
 # remote state — dbs (infra/dbs/<stack>/)
 for stack in postgresql redis servicebus; do
   dir="${ROOT}/infra/dbs/${stack}"
@@ -71,6 +87,14 @@ done
 link "${ROOT}/infra/dbs/postgresql/_remote.keyvault.tf" "../../../shared/remote_state/keyvault.dbs.tf"
 echo "linked dbs/postgresql: keyvault"
 
+link "${ROOT}/infra/dbs/redis/_remote.keyvault.tf" "../../../shared/remote_state/keyvault.dbs.tf"
+echo "linked dbs/redis: keyvault"
+
+for stack in postgresql redis servicebus; do
+  link "${ROOT}/infra/dbs/${stack}/_remote.identity.tf" "../../../shared/remote_state/identity.dbs.tf"
+  echo "linked dbs/${stack}: identity"
+done
+
 # remote state — security (infra/security/<stack>/)
 for stack in identity keyvault acr; do
   dir="${ROOT}/infra/security/${stack}"
@@ -79,9 +103,6 @@ for stack in identity keyvault acr; do
   link "${dir}/_remote.network.tf" "../../../shared/remote_state/network.security.tf"
   echo "linked security/${stack}: base + network"
 done
-
-link "${ROOT}/infra/security/keyvault/_remote.identity.tf" "../../../shared/remote_state/identity.sibling.tf"
-echo "linked security/keyvault: identity"
 
 link "${ROOT}/infra/security/acr/_remote.identity.tf" "../../../shared/remote_state/identity.sibling.tf"
 echo "linked security/acr: identity"

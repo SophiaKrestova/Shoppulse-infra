@@ -29,11 +29,11 @@ flowchart LR
 | On the original drawing | What this repo does |
 |---|---|
 | NGINX AKS ingress | Application Gateway (`ingressClassName: azure-application-gateway`) |
-| Postgres Private Endpoint | Flexible Server **VNet injection** (`postgres-subnet`) |
+| Postgres Private Endpoint | Flexible Server private endpoint in `pe-subnet` |
 | Redis Cache Premium | **Azure Managed Redis** in `norwayeast` (Students + capacity) |
-| Azure DNS + HTTPS | Not deployed — demo via App Gateway public IP, HTTP |
-| Key Vault + Workload Identity | Identity + FIC are in Terraform; pods still read a Kubernetes Secret |
-| Monitor / Log Analytics | Not deployed |
+| Azure DNS + HTTPS | DNS zone + A record to the Application Gateway (`terraform/infra/dns`). Ingress TLS secret terminates HTTPS on the gateway; pods stay on HTTP. |
+| Key Vault + Workload Identity | Pods use the Secrets Store CSI driver and the workload identity to read Key Vault |
+| Monitor / Log Analytics | Code in `terraform/infra/monitoring` (workspace, Container Insights, AKS CPU alert). Not applied. |
 
 ---
 
@@ -42,7 +42,7 @@ flowchart LR
 | Piece | Status |
 |---|---|
 | Terraform stacks (RG, VNet, ACR, KV, PG, SB, Redis, AKS+AGIC+KEDA addon) | Code ready |
-| k8s: api, front-end, worker → Azure PG / Redis / SB | Manifests ready; fill `k8s/secret.yaml` after apply |
+| k8s: api, front-end, worker → Azure PG / Redis / SB | Manifests ready; pods read Key Vault through the CSI driver |
 | KEDA ScaledObject on `sales-events` | Manifest ready (`k8s/keda-worker.yaml`) |
 | Azure resource group | **Not running** (deleted to save Students credit) |
 | Live demo URL | None until the next apply |
@@ -74,7 +74,7 @@ cp postgresql.tfvars.example postgresql.tfvars
 cp redis.tfvars.example redis.tfvars
 cp servicebus.tfvars.example servicebus.tfvars
 # fill values; never commit real *.tfvars
-cp ~/STUDY/k8s/secret.yaml.example ~/STUDY/k8s/secret.yaml
+# pods read Key Vault; do not create k8s/secret.yaml by hand
 
 cd ~/STUDY/terraform
 bash scripts/link-env.sh
@@ -87,11 +87,7 @@ bash scripts/tf.sh base init && bash scripts/tf.sh base apply
 
 If AKS apply fails on SKU `Standard_B4s_v2`, set `node_vm_size = "Standard_B2s_v2"` and `node_count = 2` in `terraform/infra/aks/variables.tf`.
 
-Then fill `k8s/secret.yaml` (still gitignored):
-
-- `DATABASE_URL` — Flex Server FQDN + Key Vault `postgres-password`, keep `?ssl=require`
-- `REDIS_URL` — `rediss://:<key>@<hostname>:<port>/0` (Managed Redis, not `redis://…:6379`)
-- `SERVICE_BUS_CONNECTION_STRING` — Key Vault `servicebus-connection-string`
+Postgres and Redis stacks write `database-url` and `redis-url` into Key Vault. `api` and `worker` mount those files plus `servicebus-connection-string` and export them as env. Nothing is copied into a Kubernetes Secret. After identity apply, put `api_client_id`, `worker_client_id`, and `keda_client_id` into the placeholders in `k8s/`.
 
 ### Images → ACR
 
@@ -147,8 +143,8 @@ When finished: `az group delete -n ShopPulse-ResGroup --yes`
 4. **Application Gateway / AGIC** — Network Contributor on the VNet; first create takes 10–20 minutes; NSG must allow HTTP 80; Ingress ADDRESS may need `appgw.ingress.azure.io/force-sync=true`.
 5. **Redis** — classic Premium P1 blocked; Sweden Central had no Managed Redis capacity → **Managed Redis in norwayeast**.
 6. **Postgres** — Flexible Server uses a delegated subnet, not a private endpoint (correct for this SKU; the original drawing showed PE).
-7. **Secrets** — still a Kubernetes Secret, not Key Vault CSI. Workload Identity is federated and has Secrets User, but the app does not read KV yet.
-8. **No TLS / Azure DNS / Container Insights** in this iteration.
+7. **Secrets** — `api` and `worker` each have their own identity and read only `database-url`, `redis-url`, and `servicebus-connection-string`. KEDA uses a third identity with Service Bus Data Receiver and does not read Key Vault. The vault firewall is deny-by-default.
+8. **TLS cert is self-signed until you replace the Secret.** DNS zone and the HTTPS listener are in `terraform/infra/dns` and `k8s/ingress.yaml`. Container Insights is wired on AKS (`oms_agent`) from `terraform/infra/monitoring`. The SSH host is a separate stack, `terraform/infra/test-vm`. Not applied while the resource group is down.
 
 If `agic_vnet_contributor` fails with `RoleAssignmentExists`, import the assignment or create it once with `az role assignment create`.
 
@@ -161,8 +157,9 @@ STUDY/
 ├── README.md           ← this file
 ├── README-data.md      ← data-layer notes + raise order
 ├── docs/screenshots/   ← previous demo images
-├── .github/workflows/  ← build+push images to ACR on app changes
-├── terraform/          ← Azure infra (split stacks + remote state)
+├── .github/workflows/  ← ACR image build, and scheduled-check
+├── scripts/            ← terraform helper and scheduled-check.sh
+├── terraform/          ← Azure infra; monitoring/ is the diagram, test-vm/ is the SSH host
 ├── k8s/                ← Kustomize (AKS). deps/ is local-only, not applied
 └── repo/shoppulse/     ← application (api, worker, frontend)
 ```

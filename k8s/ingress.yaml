@@ -7,10 +7,18 @@ metadata:
     app.kubernetes.io/part-of: shoppulse
   annotations:
     appgw.ingress.azure.io/request-timeout: "30"
+    # TLS ends at Application Gateway. Backends stay on HTTP.
+    appgw.ingress.azure.io/ssl-redirect: "true"
 spec:
   ingressClassName: azure-application-gateway
+  # host must be the same string as dns_zone_name in terraform/infra/dns.
+  tls:
+    - hosts:
+        - shop.yourdomain.com
+      secretName: shoppulse-tls
   rules:
-    - http:
+    - host: shop.yourdomain.com
+      http:
         paths:
           - path: /api
             pathType: Prefix

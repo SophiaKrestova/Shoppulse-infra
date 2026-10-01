@@ -55,3 +55,24 @@ resource "azurerm_key_vault_secret" "servicebus_connection_string" {
   value        = module.servicebus.resource.default_primary_connection_string
   key_vault_id = data.terraform_remote_state.keyvault.outputs.key_vault_id
 }
+
+resource "azurerm_role_assignment" "api_servicebus_connection" {
+  scope                            = azurerm_key_vault_secret.servicebus_connection_string.resource_versionless_id
+  role_definition_name             = "Key Vault Secrets User"
+  principal_id                     = data.terraform_remote_state.identity.outputs.api_principal_id
+  skip_service_principal_aad_check = true
+}
+
+resource "azurerm_role_assignment" "worker_servicebus_connection" {
+  scope                            = azurerm_key_vault_secret.servicebus_connection_string.resource_versionless_id
+  role_definition_name             = "Key Vault Secrets User"
+  principal_id                     = data.terraform_remote_state.identity.outputs.worker_principal_id
+  skip_service_principal_aad_check = true
+}
+
+resource "azurerm_role_assignment" "keda_queue_receiver" {
+  scope                            = module.servicebus.resource_id
+  role_definition_name             = "Azure Service Bus Data Receiver"
+  principal_id                     = data.terraform_remote_state.identity.outputs.keda_principal_id
+  skip_service_principal_aad_check = true
+}

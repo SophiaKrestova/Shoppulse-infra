@@ -1,15 +1,13 @@
-# Requires the AKS KEDA addon (workload_autoscaler_profile.keda_enabled in terraform/infra/aks).
-# Scales Deployment/worker from Azure Service Bus queue depth (sales-events).
+# Queue depth is read by the KEDA identity, not by a connection string in the cluster.
 apiVersion: keda.sh/v1alpha1
 kind: TriggerAuthentication
 metadata:
   name: azure-servicebus-auth
   namespace: shoppulse
 spec:
-  secretTargetRef:
-    - parameter: connection
-      name: shoppulse-app
-      key: SERVICE_BUS_CONNECTION_STRING
+  podIdentity:
+    provider: azure-workload
+    identityId: REPLACE_WITH_KEDA_CLIENT_ID
 ---
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
@@ -26,6 +24,7 @@ spec:
   triggers:
     - type: azure-servicebus
       metadata:
+        namespace: shoppulse-messaging
         queueName: sales-events
         messageCount: "5"
       authenticationRef:

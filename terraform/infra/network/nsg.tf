@@ -166,3 +166,43 @@ module "nsg_pe" {
     tier        = "private-endpoints"
   }
 }
+
+module "nsg_ops" {
+  source  = "Azure/avm-res-network-networksecuritygroup/azurerm"
+  version = "0.5.1"
+
+  name                = "${lower(var.project_name)}-ops-nsg"
+  location            = local.location
+  resource_group_name = local.resource_group_name
+
+  security_rules = {
+    allow_ssh_from_operator = {
+      name                       = "AllowSshFromOperator"
+      priority                   = 100
+      direction                  = "Inbound"
+      access                     = "Allow"
+      protocol                   = "Tcp"
+      source_port_range          = "*"
+      destination_port_range     = "22"
+      source_address_prefix      = var.ops_ssh_source_cidr
+      destination_address_prefix = "*"
+    }
+    deny_internet_inbound = {
+      name                       = "DenyInternetInbound"
+      priority                   = 4096
+      direction                  = "Inbound"
+      access                     = "Deny"
+      protocol                   = "*"
+      source_port_range          = "*"
+      destination_port_range     = "*"
+      source_address_prefix      = "Internet"
+      destination_address_prefix = "*"
+    }
+  }
+
+  tags = {
+    project     = var.project_name
+    environment = var.environment
+    tier        = "ops"
+  }
+}

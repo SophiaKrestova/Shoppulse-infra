@@ -3,18 +3,49 @@ locals {
   location            = data.terraform_remote_state.base.outputs.resource_group_location
 }
 
-module "workload_identity" {
+module "api_identity" {
   source  = "Azure/avm-res-managedidentity-userassignedidentity/azurerm"
   version = "0.5.0"
 
-  name                = "${lower(var.project_name)}-workload"
+  name                = "${lower(var.project_name)}-api"
   location            = local.location
   resource_group_name = local.resource_group_name
 
   tags = {
     project     = var.project_name
     environment = var.environment
-    purpose     = "workload-identity"
+    purpose     = "api-workload"
+  }
+}
+
+module "worker_identity" {
+  source  = "Azure/avm-res-managedidentity-userassignedidentity/azurerm"
+  version = "0.5.0"
+
+  name                = "${lower(var.project_name)}-worker"
+  location            = local.location
+  resource_group_name = local.resource_group_name
+
+  tags = {
+    project     = var.project_name
+    environment = var.environment
+    purpose     = "worker-workload"
+  }
+}
+
+# KEDA reads queue depth. It does not get Key Vault access.
+module "keda_identity" {
+  source  = "Azure/avm-res-managedidentity-userassignedidentity/azurerm"
+  version = "0.5.0"
+
+  name                = "${lower(var.project_name)}-keda"
+  location            = local.location
+  resource_group_name = local.resource_group_name
+
+  tags = {
+    project     = var.project_name
+    environment = var.environment
+    purpose     = "keda"
   }
 }
 

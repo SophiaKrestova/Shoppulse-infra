@@ -5,7 +5,6 @@ locals {
   location            = data.terraform_remote_state.base.outputs.resource_group_location
   pe_subnet_id        = data.terraform_remote_state.network.outputs.subnet_ids["pe"].resource_id
   vnet_id             = data.terraform_remote_state.network.outputs.virtual_network_id
-  workload_principal  = data.terraform_remote_state.identity.outputs.principal_id
 }
 
 resource "azurerm_private_dns_zone" "keyvault" {
@@ -31,13 +30,15 @@ module "keyvault" {
 
   sku_name                       = "standard"
   legacy_access_policies_enabled = false
-  public_network_access_enabled  = true
+  # Private endpoint is the normal path. Public access exists only while deployer_ip is set.
+  public_network_access_enabled = var.deployer_ip != ""
   network_acls = {
     bypass         = "AzureServices"
-    default_action = "Allow"
+    default_action = "Deny"
+    ip_rules       = compact([var.deployer_ip])
   }
-  purge_protection_enabled       = true
-  soft_delete_retention_days     = 7
+  purge_protection_enabled   = true
+  soft_delete_retention_days = 7
 
   private_endpoints = {
     primary = {
@@ -58,11 +59,6 @@ module "keyvault" {
     deployer_secrets_officer = {
       role_definition_id_or_name = "Key Vault Secrets Officer"
       principal_id               = data.azurerm_client_config.current.object_id
-    }
-    # AKS workload identity can read secrets at runtime
-    workload_secrets_user = {
-      role_definition_id_or_name = "Key Vault Secrets User"
-      principal_id               = local.workload_principal
     }
   }
 

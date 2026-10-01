@@ -27,6 +27,9 @@ terraform/env/*
 
 
 
+# Self-signed ingress key. Never commit.
+k8s/tls-local/
+
 # Symlinks (recreated by scripts/link-env.sh)
 
 terraform/infra/*/_remote.base.tf

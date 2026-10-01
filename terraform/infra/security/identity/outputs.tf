@@ -1,20 +1,40 @@
-output "resource_id" {
-  description = "User Assigned MI resource ID — parent_id for Federated Identity Credential"
-  value       = module.workload_identity.resource_id
+output "api_identity_id" {
+  value = module.api_identity.resource_id
 }
 
-output "client_id" {
-  description = "Use in pod annotation azure.workload.identity/client-id"
-  value       = module.workload_identity.client_id
+output "api_client_id" {
+  description = "api ServiceAccount annotation azure.workload.identity/client-id"
+  value       = module.api_identity.client_id
 }
 
-output "principal_id" {
-  description = "Use for Azure RBAC role assignments (Key Vault Secrets User, etc.)"
-  value       = module.workload_identity.principal_id
+output "api_principal_id" {
+  value = module.api_identity.principal_id
 }
 
-output "name" {
-  value = module.workload_identity.resource_name
+output "worker_identity_id" {
+  value = module.worker_identity.resource_id
+}
+
+output "worker_client_id" {
+  description = "worker ServiceAccount annotation azure.workload.identity/client-id"
+  value       = module.worker_identity.client_id
+}
+
+output "worker_principal_id" {
+  value = module.worker_identity.principal_id
+}
+
+output "keda_identity_id" {
+  value = module.keda_identity.resource_id
+}
+
+output "keda_client_id" {
+  description = "KEDA TriggerAuthentication identityId"
+  value       = module.keda_identity.client_id
+}
+
+output "keda_principal_id" {
+  value = module.keda_identity.principal_id
 }
 
 output "gha_client_id" {

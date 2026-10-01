@@ -16,7 +16,6 @@ spec:
     metadata:
       labels:
         app: front-end
-        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: front-end
       containers:

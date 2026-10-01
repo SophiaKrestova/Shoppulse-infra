@@ -8,8 +8,8 @@ variable "service_accounts" {
   type        = map(string)
   description = "SA name -> description; each gets a Federated Identity Credential"
   default = {
-    api        = "backend API"
-    worker     = "KEDA worker"
+    api         = "backend API"
+    worker      = "KEDA worker"
     "front-end" = "web UI"
   }
 }
