@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Started by .github/workflows/scheduled-check.yml.
-# Confirms the diagram monitoring stack and the test VM stack are in the repo.
-# Does not call Azure.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

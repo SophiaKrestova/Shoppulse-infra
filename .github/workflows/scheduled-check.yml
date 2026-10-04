@@ -1,8 +1,5 @@
 name: Scheduled check
 
-# Trigger for a small repo check. It does not log in to Azure and does not push images.
-# Run it once from the Actions tab (workflow_dispatch) to capture a green run.
-# The cron is the standing schedule after that.
 on:
   workflow_dispatch:
   schedule:
