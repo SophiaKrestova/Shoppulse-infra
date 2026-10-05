@@ -8,6 +8,7 @@ locals {
     project     = var.project_name
     environment = var.environment
     purpose     = "test-vm"
+    managed     = "terraform"
   }
 }
 
@@ -103,7 +104,6 @@ resource "azurerm_monitor_metric_alert" "vm_cpu" {
   name                = "shoppulse-ops-cpu-high"
   resource_group_name = local.resource_group_name
   scopes              = [azurerm_linux_virtual_machine.this.id]
-  description         = "Average CPU on the test VM is above 80 percent."
   severity            = 2
   frequency           = "PT5M"
   window_size         = "PT15M"
