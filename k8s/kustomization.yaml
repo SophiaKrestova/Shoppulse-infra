@@ -3,8 +3,6 @@ kind: Kustomization
 
 namespace: shoppulse
 
-# Data plane is Azure PaaS (Flexible Server, Managed Redis, Service Bus).
-# Do not apply deps/postgres.yaml, deps/redis.yaml, or deps/servicebus.yaml on AKS.
 resources:
   - namespace.yaml
   - serviceaccounts.yaml

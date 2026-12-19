@@ -1,6 +1,23 @@
+variable "subscription_id" {
+  type = string
+}
+
+variable "resource_group_location" {
+  type = string
+}
+
+variable "project_name" {
+  type    = string
+  default = "ShopPulse"
+}
+
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
 variable "dns_zone_name" {
   type        = string
-  description = "Public DNS zone, for example shop.yourdomain.com. You must own the parent domain and delegate this zone to Azure DNS."
 
   validation {
     condition     = can(regex("^[a-z0-9][a-z0-9.-]*\\.[a-z]{2,}$", var.dns_zone_name)) && !endswith(var.dns_zone_name, "example.com")

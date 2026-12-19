@@ -9,8 +9,6 @@ terraform {
   }
 }
 
-# Real file, not the shared providers symlink, so this stack can register
-# Microsoft.Compute the first time it is applied.
 provider "azurerm" {
   subscription_id                 = var.subscription_id
   resource_provider_registrations = "all"

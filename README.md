@@ -66,17 +66,8 @@ Assumes WSL, `az` logged in, Docker, `kubectl` (`az aks install-cli`).
 Full data-layer notes, Redis caveats, CLI checks: **[README-data.md](README-data.md)**.
 
 ```bash
-cd ~/STUDY/terraform/env
-cp common.tfvars.example common.tfvars
-cp acr.tfvars.example acr.tfvars
-cp keyvault.tfvars.example keyvault.tfvars
-cp postgresql.tfvars.example postgresql.tfvars
-cp redis.tfvars.example redis.tfvars
-cp servicebus.tfvars.example servicebus.tfvars
-# fill values; never commit real *.tfvars
-# pods read Key Vault; do not create k8s/secret.yaml by hand
-
 cd ~/STUDY/terraform
+cp common.tfvars.example common.tfvars
 bash scripts/link-env.sh
 
 # order: base → network → security/identity → security/acr → security/keyvault

@@ -100,27 +100,14 @@ Assumes WSL, `az login`, Terraform, Docker, `kubectl` (`az aks install-cli`).
 
 Repo helpers (only these two under `terraform/scripts/`):
 
-- `link-env.sh` — symlinks `env/*.tfvars` + remote-state stubs into each stack
-- `tf.sh <stack> plan|apply` — runs Terraform inside `infra/<stack>`
+- `link-env.sh` — symlinks remote-state stubs into each stack
+- `tf.sh <stack> plan|apply` — runs Terraform inside `infra/<stack>` and passes `terraform/common.tfvars`
 
 ### 1. Config
 
 ```bash
-cd ~/STUDY/terraform/env
-cp common.tfvars.example common.tfvars
-cp acr.tfvars.example acr.tfvars
-cp keyvault.tfvars.example keyvault.tfvars
-cp postgresql.tfvars.example postgresql.tfvars
-cp redis.tfvars.example redis.tfvars
-cp servicebus.tfvars.example servicebus.tfvars
-# fill common + names (ACR: shoppulseskacr01, KV: shoppulseskkv01, etc.)
-# real *.tfvars are gitignored — never commit them
-
-cp ~/STUDY/k8s/secret.yaml.example ~/STUDY/k8s/secret.yaml
-```
-
-```bash
 cd ~/STUDY/terraform
+cp common.tfvars.example common.tfvars
 bash scripts/link-env.sh
 ```
 

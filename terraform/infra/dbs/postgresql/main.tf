@@ -6,7 +6,6 @@ locals {
   key_vault_id        = data.terraform_remote_state.keyvault.outputs.key_vault_id
 }
 
-# Password generated in security/keyvault (random_password -> secret "postgres-password")
 data "azurerm_key_vault_secret" "postgres_password" {
   name         = "postgres-password"
   key_vault_id = local.key_vault_id
@@ -43,8 +42,6 @@ module "postgresql" {
   public_network_access_enabled = false
   high_availability             = null
 
-  # Private endpoint in pe-subnet. Do not set delegated_subnet_id:
-  # Flexible Server cannot use VNet injection and a private endpoint together.
   private_endpoints = {
     primary = {
       subnet_resource_id            = local.pe_subnet_id
@@ -69,7 +66,6 @@ module "postgresql" {
   }
 }
 
-# Full URL for the app. The password secret stays separate; this one is what the pod reads.
 resource "azurerm_key_vault_secret" "database_url" {
   name = "database-url"
   value = format(

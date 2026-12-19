@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Samples CPU and memory. Prints the window and the samples. Does not interpret spikes.
 set -euo pipefail
 
 INTERVAL="${INTERVAL:-10}"

@@ -1,5 +1,3 @@
-// Test VM syslog for the hour after the agent starts sending.
-// Record the time range, this filter, and the row count in the review note.
 Syslog
 | where TimeGenerated > ago(1h)
 | where Computer contains "shoppulse-ops"
@@ -7,14 +5,12 @@ Syslog
 | summarize matches = count() by Facility, SeverityLevel
 | order by matches desc
 
-// Same window, auth events and warnings only.
 Syslog
 | where TimeGenerated > ago(1h)
 | where Facility in ("auth", "authpriv") or SeverityLevel in ("warning", "error", "crit")
 | project TimeGenerated, Computer, Facility, SeverityLevel, SyslogMessage
 | take 50
 
-// Guest counters from the test VM.
 Perf
 | where TimeGenerated > ago(1h)
 | where CounterName in ("% Processor Time", "Available Bytes", "Disk Transfers/sec", "Bytes Total/sec")

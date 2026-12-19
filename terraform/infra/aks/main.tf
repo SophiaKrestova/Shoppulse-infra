@@ -30,7 +30,6 @@ resource "azurerm_kubernetes_cluster" "this" {
     keda_enabled = true
   }
 
-  # Mounts Key Vault secrets into pods that use a SecretProviderClass.
   key_vault_secrets_provider {
     secret_rotation_enabled  = true
     secret_rotation_interval = "2m"
@@ -49,7 +48,6 @@ resource "azurerm_kubernetes_cluster" "this" {
     subnet_id    = local.appgw_subnet_id
   }
 
-  # Container Insights: node and container logs/metrics to the shared workspace.
   oms_agent {
     log_analytics_workspace_id      = data.terraform_remote_state.monitoring.outputs.log_analytics_workspace_id
     msi_auth_for_monitoring_enabled = true
@@ -118,7 +116,6 @@ resource "azurerm_monitor_metric_alert" "node_cpu" {
   name                = "shoppulse-aks-node-cpu-high"
   resource_group_name = local.resource_group_name
   scopes              = [azurerm_kubernetes_cluster.this.id]
-  description         = "Average AKS node CPU is above 80 percent."
   severity            = 2
   frequency           = "PT5M"
   window_size         = "PT15M"

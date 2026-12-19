@@ -14,6 +14,5 @@ locals {
   secrets = {
     "postgres-password" = random_password.postgres.result
     "redis-password"    = random_password.redis.result
-    # servicebus-connection-string is set by dbs/servicebus stack
   }
 }

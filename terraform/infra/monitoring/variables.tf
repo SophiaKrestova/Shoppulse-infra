@@ -1,6 +1,23 @@
+variable "subscription_id" {
+  type = string
+}
+
+variable "resource_group_location" {
+  type = string
+}
+
+variable "project_name" {
+  type    = string
+  default = "ShopPulse"
+}
+
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
 variable "alert_email" {
   type        = string
-  description = "Address for Azure Monitor alerts. Not a secret, but keep it in terraform.tfvars."
 
   validation {
     condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.alert_email))

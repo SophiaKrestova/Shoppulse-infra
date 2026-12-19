@@ -1,4 +1,3 @@
-# Not applied on AKS. Local/compose-style Postgres — data plane is Azure Flexible Server.
 apiVersion: v1
 kind: Service
 metadata:

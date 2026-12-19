@@ -7,7 +7,6 @@ output "queue_name" {
 }
 
 output "primary_connection_string" {
-  description = "Namespace primary connection string (sensitive)"
   value       = module.servicebus.resource.default_primary_connection_string
   sensitive   = true
 }

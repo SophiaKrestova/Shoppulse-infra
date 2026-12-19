@@ -1,12 +1,28 @@
+variable "subscription_id" {
+  type = string
+}
+
+variable "resource_group_location" {
+  type = string
+}
+
+variable "project_name" {
+  type    = string
+  default = "ShopPulse"
+}
+
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
 variable "vnet_address_space" {
   type        = string
-  description = "CIDR for the ShopPulse virtual network"
   default     = "10.0.0.0/16"
 }
 
 variable "ops_ssh_source_cidr" {
   type        = string
-  description = "Operator public IP as a /32. SSH to ops-subnet is allowed only from this address. Set it in ops.auto.tfvars."
 
   validation {
     condition     = can(cidrhost(var.ops_ssh_source_cidr, 0)) && var.ops_ssh_source_cidr != "0.0.0.0/0" && var.ops_ssh_source_cidr != "::/0"

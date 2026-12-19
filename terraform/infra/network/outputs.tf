@@ -11,12 +11,10 @@ output "subnet_ids" {
 }
 
 output "resource_group_id" {
-  description = "Parent resource group ID (what older docs call parent_id)"
   value       = data.terraform_remote_state.base.outputs.resource_group_id
 }
 
 output "nsg_ids" {
-  description = "Network Security Group IDs per tier"
   value = {
     appgw = module.nsg_appgw.resource_id
     aks   = module.nsg_aks.resource_id

@@ -1,12 +1,28 @@
+variable "subscription_id" {
+  type = string
+}
+
+variable "resource_group_location" {
+  type = string
+}
+
+variable "project_name" {
+  type    = string
+  default = "ShopPulse"
+}
+
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
 variable "vm_size" {
   type        = string
-  description = "Burstable size for the test VM. Use Standard_B2s_v2 if B1s is unavailable."
   default     = "Standard_B1s"
 }
 
 variable "admin_username" {
   type        = string
-  description = "Non-root Linux account. Ubuntu images put this user in the sudo group."
   default     = "azureuser"
 
   validation {
@@ -17,7 +33,6 @@ variable "admin_username" {
 
 variable "admin_ssh_public_key" {
   type        = string
-  description = "OpenSSH public key only. The private key stays on the laptop."
 
   validation {
     condition     = can(regex("^(ssh-ed25519|ssh-rsa) AAAA", var.admin_ssh_public_key))

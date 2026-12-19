@@ -1,5 +1,4 @@
-#!/usr/bin/env bash
-# Read-only session check. Does not create users, write files, or install packages.
+св #!/usr/bin/env bash
 set -euo pipefail
 
 echo "verify-access start: $(date -Is)"

@@ -30,7 +30,6 @@ module "keyvault" {
 
   sku_name                       = "standard"
   legacy_access_policies_enabled = false
-  # Private endpoint is the normal path. Public access exists only while deployer_ip is set.
   public_network_access_enabled = var.deployer_ip != ""
   network_acls = {
     bypass         = "AzureServices"
@@ -47,7 +46,6 @@ module "keyvault" {
     }
   }
 
-  # keys() only — values stay in secrets_value (sensitive cannot be for_each keys)
   secrets = {
     for name in nonsensitive(keys(local.secrets)) : name => { name = name }
   }
@@ -55,7 +53,6 @@ module "keyvault" {
   secrets_value = local.secrets
 
   role_assignments = {
-    # Terraform identity needs write access to create secrets under RBAC
     deployer_secrets_officer = {
       role_definition_id_or_name = "Key Vault Secrets Officer"
       principal_id               = data.azurerm_client_config.current.object_id

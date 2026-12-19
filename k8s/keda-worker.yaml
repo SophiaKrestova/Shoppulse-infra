@@ -1,4 +1,3 @@
-# Queue depth is read by the KEDA identity, not by a connection string in the cluster.
 apiVersion: keda.sh/v1alpha1
 kind: TriggerAuthentication
 metadata:

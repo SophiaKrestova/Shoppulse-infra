@@ -1,0 +1,12 @@
+Full ShopPulse PostgreSQL stack as it was before the cheap public demo.
+
+Restore:
+  cp _backup_full/main.tf ../main.tf
+  cp _backup_full/variables.tf ../variables.tf
+  cp _backup_full/outputs.tf ../outputs.tf
+
+That version uses:
+  SKU GP_Standard_D2s_v3
+  private endpoint
+  password from Key Vault
+  database-url secret and identity role assignments

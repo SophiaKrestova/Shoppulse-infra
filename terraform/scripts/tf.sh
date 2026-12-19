@@ -12,8 +12,9 @@ if [[ ! -d "${STACK_DIR}" ]]; then
   exit 1
 fi
 
-if [[ ! -f "${ROOT}/env/common.tfvars" ]]; then
-  echo "Missing env/common.tfvars — run: bash scripts/link-env.sh" >&2
+VAR_FILE="${ROOT}/common.tfvars"
+if [[ ! -f "${VAR_FILE}" ]]; then
+  echo "Missing terraform/common.tfvars" >&2
   exit 1
 fi
 
@@ -23,4 +24,13 @@ if [[ $# -eq 0 ]]; then
   set -- plan
 fi
 
-terraform "$@"
+case "$1" in
+  init|fmt|validate|version|providers)
+    terraform "$@"
+    ;;
+  *)
+    cmd="$1"
+    shift
+    terraform "$cmd" -var-file="${VAR_FILE}" "$@"
+    ;;
+esac

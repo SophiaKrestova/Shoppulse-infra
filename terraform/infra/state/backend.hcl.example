@@ -1,0 +1,5 @@
+resource_group_name  = "ShopPulse-ResGroup"
+storage_account_name = "shoppulsetfs01"
+container_name       = "tfstate"
+key                  = "replace-with-stack-name.tfstate"
+use_azuread_auth     = true

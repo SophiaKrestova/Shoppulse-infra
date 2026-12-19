@@ -3,7 +3,6 @@ locals {
   location            = data.terraform_remote_state.base.outputs.resource_group_location
   pe_subnet_id        = data.terraform_remote_state.network.outputs.subnet_ids["pe"].resource_id
   vnet_id             = data.terraform_remote_state.network.outputs.virtual_network_id
-  # Sweden Central has no Managed Redis capacity right now
   redis_location = "norwayeast"
 }
 
@@ -60,7 +59,6 @@ resource "azurerm_private_endpoint" "redis" {
   }
 }
 
-# Full URL for the app. The access key is the one Managed Redis generates, not the random KV password.
 resource "azurerm_key_vault_secret" "redis_url" {
   name = "redis-url"
   value = format(

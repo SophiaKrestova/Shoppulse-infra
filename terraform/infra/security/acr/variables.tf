@@ -1,10 +1,26 @@
+variable "subscription_id" {
+  type = string
+}
+
+variable "resource_group_location" {
+  type = string
+}
+
+variable "project_name" {
+  type    = string
+  default = "ShopPulse"
+}
+
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
 variable "acr_name" {
   type        = string
-  description = "Globally unique ACR name — set in env/acr.tfvars"
 }
 
 variable "sku" {
   type        = string
-  description = "Basic | Standard | Premium"
   default     = "Premium"
 }

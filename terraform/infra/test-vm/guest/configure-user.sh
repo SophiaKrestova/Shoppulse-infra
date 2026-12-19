@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Creates a second local user and sets a password.
-# Run this only after verify-access.sh. SSH password login stays disabled.
 set -euo pipefail
 
 USER_NAME="${1:-shoppulseops}"

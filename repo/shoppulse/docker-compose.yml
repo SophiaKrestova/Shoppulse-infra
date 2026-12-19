@@ -55,7 +55,7 @@ services:
   api:
     build: ./api
     ports:
-      - "8000:8000"
+      - "8002:8000"
     environment:
       DATABASE_URL: postgresql+asyncpg://shoppulse:localdev@postgres:5432/shoppulse
       REDIS_URL: redis://redis:6379/0

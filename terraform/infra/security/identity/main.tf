@@ -33,7 +33,6 @@ module "worker_identity" {
   }
 }
 
-# KEDA reads queue depth. It does not get Key Vault access.
 module "keda_identity" {
   source  = "Azure/avm-res-managedidentity-userassignedidentity/azurerm"
   version = "0.5.0"
@@ -49,7 +48,6 @@ module "keda_identity" {
   }
 }
 
-# GitHub Actions in this repo — AcrPush only, not Key Vault.
 module "gha_identity" {
   source  = "Azure/avm-res-managedidentity-userassignedidentity/azurerm"
   version = "0.5.0"

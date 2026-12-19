@@ -1,4 +1,3 @@
-# Not applied on AKS. Local/compose-style Redis — data plane is Azure Managed Redis.
 apiVersion: v1
 kind: Service
 metadata:

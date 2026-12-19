@@ -1,6 +1,23 @@
+variable "subscription_id" {
+  type = string
+}
+
+variable "resource_group_location" {
+  type = string
+}
+
+variable "project_name" {
+  type    = string
+  default = "ShopPulse"
+}
+
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
 variable "sku_name" {
   type        = string
-  description = "Azure Managed Redis SKU (classic Premium P1 is unavailable on this subscription)"
   default     = "Balanced_B0"
 }
 

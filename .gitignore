@@ -15,13 +15,7 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
-# env/ — real values stay local; only *.example and shared tf files are committed
-terraform/env/*
-!terraform/env/*.example
-!terraform/env/common.variables.tf
-!terraform/env/providers.tf
-
-# Keep other example tfvars committable
+# Keep example tfvars committable
 !terraform.tfvars.example
 !*.tfvars.example
 
@@ -38,33 +32,15 @@ terraform/infra/*/_remote.network.tf
 
 terraform/infra/*/_remote.*.tf
 
-terraform/infra/*/common.auto.tfvars
-
-terraform/infra/*/common.variables.tf
-
-terraform/infra/*/providers.tf
-
 terraform/infra/dbs/*/_remote.base.tf
 
 terraform/infra/dbs/*/_remote.network.tf
-
-terraform/infra/dbs/*/common.auto.tfvars
-
-terraform/infra/dbs/*/common.variables.tf
-
-terraform/infra/dbs/*/providers.tf
 
 terraform/infra/dbs/*/postgresql.auto.tfvars
 
 terraform/infra/dbs/*/redis.auto.tfvars
 
 terraform/infra/dbs/*/servicebus.auto.tfvars
-
-terraform/infra/security/*/common.auto.tfvars
-
-terraform/infra/security/*/common.variables.tf
-
-terraform/infra/security/*/providers.tf
 
 terraform/infra/security/*/_remote.base.tf
 

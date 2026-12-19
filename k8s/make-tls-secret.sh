@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Builds a self-signed TLS secret for the Application Gateway listener.
-# The key stays in k8s/tls-local/ and is gitignored.
 set -euo pipefail
 
 FQDN="${1:?usage: make-tls-secret.sh <fqdn>}"

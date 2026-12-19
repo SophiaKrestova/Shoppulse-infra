@@ -9,7 +9,6 @@ locals {
   }
 }
 
-# The add-on creates shoppulse-appgw in the node resource group, not in ShopPulse-ResGroup.
 data "azurerm_application_gateway" "this" {
   name                = local.gateway_name
   resource_group_name = local.node_resource_group
@@ -39,7 +38,6 @@ resource "azurerm_dns_zone" "this" {
   tags = local.tags
 }
 
-# Apex of this zone. If the zone is shop.yourdomain.com, this record is that hostname.
 resource "azurerm_dns_a_record" "apex" {
   name                = "@"
   zone_name           = azurerm_dns_zone.this.name
