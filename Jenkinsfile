@@ -15,7 +15,9 @@ pipeline {
         stage('Lint') {
             steps {
                 checkout scm
-                sh 'hadolint Dockerfile'
+                sh 'docker run --rm -i hadolint/hadolint < repo/shoppulse/api/Dockerfile'
+                sh 'docker run --rm -i hadolint/hadolint < repo/shoppulse/frontend/Dockerfile'
+                sh 'docker run --rm -i hadolint/hadolint < repo/shoppulse/worker/Dockerfile'
       }
     }
     }
