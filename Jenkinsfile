@@ -2,42 +2,66 @@ pipeline {
     agent any
 
     triggers {
-    pollSCM('H/2 * * * *')
-}
-    
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        REGISTRY = 'localhost:5000'
+    }
+
     stages {
-        stage('Check') {
+        stage('Prepare') {
             steps {
-                sh 'ls -la repo/shoppulse'
-                sh 'docker version'
+                script {
+                    env.TAG = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+                }
+                echo "Image tag: ${TAG}"
             }
         }
+
+        stage('Validate compose') {
+            steps {
+                sh 'bash ci/validate-compose.sh'
+            }
+        }
+
         stage('Lint') {
             steps {
-                checkout scm
-                sh 'docker run --rm -i hadolint/hadolint < repo/shoppulse/api/Dockerfile'
-                sh 'docker run --rm -i hadolint/hadolint < repo/shoppulse/frontend/Dockerfile'
-                sh 'docker run --rm -i hadolint/hadolint < repo/shoppulse/worker/Dockerfile'
-      }
-    }
+                sh 'bash ci/lint-dockerfiles.sh'
+            }
+        }
+
         stage('Build') {
             failFast true
-            parallel  {
-                stage("api"){
-                    steps {sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/api'}
+            parallel {
+                stage('api') {
+                    steps { sh 'bash ci/build.sh api' }
                 }
-                stage("worker"){
-                    steps {sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/worker'}
+                stage('worker') {
+                    steps { sh 'bash ci/build.sh worker' }
                 }
-                stage("frontend"){
-                    steps {sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/frontend'}
+                stage('frontend') {
+                    steps { sh 'bash ci/build.sh frontend' }
                 }
             }
-    //         steps {
-    //             sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/api'
-    //             // sh 'docker build -t shoppulse-frontend:${BUILD_NUMBER} repo/shoppulse/frontend'
-    //             // sh 'docker build -t shoppulse-worker:${BUILD_NUMBER} repo/shoppulse/worker'
-    // }
-}
+        }
+
+        stage('Scan') {
+            steps {
+                sh 'bash ci/scan.sh'
+            }
+        }
+
+        stage('Push') {
+            steps {
+                sh 'bash ci/push-images.sh'
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker image prune -f'
+        }
     }
 }
