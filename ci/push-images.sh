@@ -16,6 +16,6 @@ for name in api worker frontend; do
     exit 1
   fi
 
-  docker push "$image"
+  docker push --quiet "$image"
   echo "PASS ${image}"
 done

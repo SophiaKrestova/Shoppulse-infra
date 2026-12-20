@@ -30,6 +30,11 @@ pipeline {
             steps {
                 sh 'bash ci/scan.sh'
             }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/*.txt', allowEmptyArchive: true
+                }
+            }
         }
 
         stage('Push') {
