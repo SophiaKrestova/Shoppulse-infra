@@ -21,11 +21,23 @@ pipeline {
       }
     }
         stage('Build') {
-            steps {
-                sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/api'
-                // sh 'docker build -t shoppulse-frontend:${BUILD_NUMBER} repo/shoppulse/frontend'
-                // sh 'docker build -t shoppulse-worker:${BUILD_NUMBER} repo/shoppulse/worker'
-    }
+            failFast true
+            parallel  {
+                stage("api"){
+                    steps {sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/api'}
+                }
+                stage("worker"){
+                    steps {sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/worker'}
+                }
+                stage("frontend"){
+                    steps {sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/frontend'}
+                }
+            }
+    //         steps {
+    //             sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/api'
+    //             // sh 'docker build -t shoppulse-frontend:${BUILD_NUMBER} repo/shoppulse/frontend'
+    //             // sh 'docker build -t shoppulse-worker:${BUILD_NUMBER} repo/shoppulse/worker'
+    // }
 }
     }
 }
