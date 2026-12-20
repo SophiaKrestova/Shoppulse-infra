@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-root="$(cd "$(diname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root/repo/shoppulse"
 
 echo "=== docker compose config ==="
