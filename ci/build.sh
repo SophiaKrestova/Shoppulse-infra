@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-root="$(cd "$(diname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
 # Тег: з Jenkins прийде TAG, інакше беремо короткий git SHA.
