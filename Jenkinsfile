@@ -13,7 +13,7 @@ pipeline {
         stage('Prepare') {
             steps {
                 script {
-                    env.TAG = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+                    env.TAG = sh(script: 'git rev-parse --short=12 HEAD', retunStdout: true).trim()
                 }
                 echo "Image tag: ${TAG}"
             }
