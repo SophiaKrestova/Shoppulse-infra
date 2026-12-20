@@ -97,6 +97,7 @@ Thumbs.db
 # Logs
 
 *.log
+reports/
 
 logs/
 

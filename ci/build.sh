@@ -25,9 +25,9 @@ build_one() {
 
   if [[ "$name" == "frontend" ]]; then
     # Порожнє значення = фронтенд кличе API на тому ж хості (як у GitHub Actions).
-    docker build --build-arg VITE_API_BASE_URL= -t "$image" "$dir"
+    docker build --quiet --build-arg VITE_API_BASE_URL= -t "$image" "$dir"
   else
-    docker build -t "$image" "$dir"
+    docker build --quiet -t "$image" "$dir"
   fi
 
   echo "PASS ${image}"
