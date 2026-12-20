@@ -20,5 +20,12 @@ pipeline {
                 sh 'docker run --rm -i hadolint/hadolint < repo/shoppulse/worker/Dockerfile'
       }
     }
+        stage('Build') {
+            steps {
+                sh 'docker build -t shoppulse-api:${BUILD_NUMBER} repo/shoppulse/api'
+                // sh 'docker build -t shoppulse-frontend:${BUILD_NUMBER} repo/shoppulse/frontend'
+                // sh 'docker build -t shoppulse-worker:${BUILD_NUMBER} repo/shoppulse/worker'
+    }
+}
     }
 }
